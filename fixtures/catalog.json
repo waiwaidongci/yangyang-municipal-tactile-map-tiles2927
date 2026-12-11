@@ -1,0 +1,61 @@
+{
+  "feed": "morning-sheet",
+  "rows": [
+    {
+      "id": "entry-amber",
+      "kind": "entry",
+      "lot": "red-clay",
+      "scale": 250,
+      "material": "resin",
+      "ports": {
+        "north": "wall",
+        "east": "ridge",
+        "south": "wall",
+        "west": "wall"
+      },
+      "wear": 2
+    },
+    {
+      "id": "walk-amber",
+      "kind": "walkway",
+      "lot": "red-clay",
+      "scale": 250,
+      "material": "resin",
+      "ports": {
+        "north": "wall",
+        "east": "wall",
+        "south": "wall",
+        "west": "ridge"
+      },
+      "wear": 2
+    },
+    {
+      "id": "entry-ash",
+      "kind": "entry",
+      "lot": "ash-cast",
+      "scale": 250,
+      "material": "resin",
+      "ports": {
+        "north": "wall",
+        "east": "ridge",
+        "south": "wall",
+        "west": "wall"
+      },
+      "wear": 2
+    },
+    {
+      "id": "bad-tile",
+      "kind": "crossing",
+      "lot": "red-clay",
+      "scale": 30,
+      "material": "resin",
+      "ports": {
+        "north": "wall",
+        "east": "wall",
+        "south": "wall",
+        "west": "wall"
+      },
+      "wear": 2
+    }
+  ]
+}
