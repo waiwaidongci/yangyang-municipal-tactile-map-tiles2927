@@ -1,0 +1,130 @@
+[
+  {
+    "action": "record-handover-order",
+    "data": {
+      "order_id": "HO-AM",
+      "shift": "morning",
+      "sheet_no": "DAN-001",
+      "at": 1796846400,
+      "operator": "morning-crew",
+      "lines": [
+        {"line_id": "L1", "tile": "T-42", "line_no": "PIECE-1", "present": true, "location": "rack-A"}
+      ]
+    },
+    "expect": {"order_id": "HO-AM"}
+  },
+  {
+    "action": "record-handover-order",
+    "data": {
+      "order_id": "HO-PM",
+      "shift": "evening",
+      "sheet_no": "DAN-002",
+      "copied_from": "HO-AM",
+      "at": 1796846460,
+      "operator": "evening-crew",
+      "renames": [{"old": "DAN-001", "new": "DAN-002", "reason": "recopy new sheet number"}],
+      "lines": [
+        {"line_id": "L2", "tile": "T-42", "line_no": "PIECE-2", "present": true, "location": "rack-A"}
+      ]
+    },
+    "expect": {"order_id": "HO-PM"}
+  },
+  {
+    "action": "compare-handover-orders",
+    "data": {"morning_order": "HO-AM", "evening_order": "HO-PM"},
+    "expect": {
+      "added_count": 1,
+      "removed_count": 1,
+      "renumbered_count": 1,
+      "physical_change": 0,
+      "shortage_count": 0,
+      "recovery_required": false
+    }
+  },
+  {
+    "action": "lookup-handover-number",
+    "data": {"number": "DAN-002"},
+    "expect": {"original_order_count": 2}
+  },
+  {
+    "action": "record-handover-order",
+    "data": {
+      "order_id": "HO-PM2",
+      "shift": "evening",
+      "sheet_no": "DAN-003",
+      "copied_from": "HO-PM",
+      "at": 1796846500,
+      "renames": [{"old": "DAN-002", "new": "DAN-003", "reason": "renumber after pickup"}],
+      "lines": [
+        {"line_id": "L3", "tile": "T-42", "line_no": "PIECE-3", "present": false}
+      ]
+    },
+    "expect": {"order_id": "HO-PM2"}
+  },
+  {
+    "action": "compare-handover-orders",
+    "data": {"morning_order": "HO-AM", "evening_order": "HO-PM2"},
+    "expect": {
+      "shortage_count": 1,
+      "physical_change": -1,
+      "recovery_required": true,
+      "shortage_tiles": ["T-42"]
+    }
+  },
+  {
+    "action": "open-tile-recovery-order",
+    "data": {
+      "order_id": "RO-SC",
+      "tile": "T-42",
+      "operator": "keeper-lin",
+      "school_deadline": 1,
+      "other_deadline": 2,
+      "parties": [
+        {"id": "school", "side": "school", "name": "槐湾学校", "receipt_id": "R-school"},
+        {"id": "east", "side": "other", "name": "东站", "receipt_id": "R-east"},
+        {"id": "west", "side": "other", "name": "西站", "receipt_id": "R-west"},
+        {"id": "south", "side": "other", "name": "南站", "receipt_id": "R-south"}
+      ],
+      "receipts": [
+        {"receipt_id": "R-school", "tile": "T-42", "parties": ["school"]},
+        {"receipt_id": "R-east", "tile": "T-42", "parties": ["east"]},
+        {"receipt_id": "R-west", "tile": "T-42", "parties": ["west"]},
+        {"receipt_id": "R-south", "tile": "T-42", "parties": ["south"]},
+        {"receipt_id": "R-joint", "tile": "T-42", "parties": ["school", "east"]}
+      ],
+      "stubs": [
+        {"stub_id": "ST-school", "receipt_id": "R-school", "parties": ["school"]},
+        {"stub_id": "ST-east", "receipt_id": "R-east", "parties": ["east"]},
+        {"stub_id": "ST-west", "receipt_id": "R-west", "parties": ["west"]},
+        {"stub_id": "ST-south", "receipt_id": "R-south", "parties": ["south"]},
+        {"stub_id": "ST-joint", "receipt_id": "R-joint", "parties": ["school", "east"]}
+      ]
+    },
+    "expect": {
+      "status": "open",
+      "conflict": true,
+      "first_stub_id": "ST-school",
+      "school_max_shifts": 1,
+      "other_max_shifts": 3
+    }
+  },
+  {
+    "action": "reveal-recovery-stub",
+    "data": {"order_id": "RO-SC", "stub_id": "ST-school", "answer": true, "reporter": "archivist-a"},
+    "expect": {
+      "status": "task_assigned",
+      "identified_party": "school",
+      "shifts_used": 1
+    }
+  },
+  {
+    "action": "inspect-pickup-receipt",
+    "data": {"receipt_id": "R-school"},
+    "expect": {"signed_tile_no": "T-42", "has_retrieval_task": true}
+  },
+  {
+    "action": "inspect-pickup-receipt",
+    "data": {"receipt_id": "R-east"},
+    "expect": {"signed_tile_no": "T-42", "has_retrieval_task": false}
+  }
+]

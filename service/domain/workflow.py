@@ -1,5 +1,5 @@
 """Connect measured operation evidence to incident reports and live decisions."""
-from . import diagnostics, dispatches, inventory, observations
+from . import diagnostics, dispatches, handover, inventory, observations, recovery
 from . import tile_layout as rules
 
 
@@ -8,6 +8,8 @@ def configure(db):
     observations.configure(db)
     diagnostics.configure(db)
     dispatches.configure(db)
+    handover.configure(db)
+    recovery.configure(db)
 
 
 def stage(db, data):
@@ -41,7 +43,11 @@ ACTIONS = {
     "inspect-recommendation": dispatches.inspect,
     "inspect-release": dispatches.receipt_detail,
     "list-releases": dispatches.release_history,
+    # Shift handover comparison with renumber-chain reconciliation.
+    **handover.ACTIONS,
+    # Tile recovery orders, stub planning and retrieval tasks.
+    **recovery.ACTIONS,
     **getattr(rules, "ACTIONS", {}),
 }
 
-REPLAY_ACTIONS = set()
+REPLAY_ACTIONS = set(recovery.REPLAY_ACTIONS)

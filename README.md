@@ -13,6 +13,7 @@ python3 -m service --db state/demo.sqlite3 audit
 python3 -m service --db state/demo.sqlite3 snapshot state/demo-backup.sqlite3
 python3 -m service inspect-snapshot state/demo-backup.sqlite3
 python3 -m service --db state/live.sqlite3 serve
+python3 -m service --db state/handover.sqlite3 demo --scenario fixtures/handover-recovery.json
 ```
 
 使用 Python 3.11.2。已有 pytest 的环境也可以运行 `pytest -q`。`demo` 读取 `fixtures/demo.json` 并校验每一步的响应。首次演示使用新的 SQLite 路径，下一次完整演示可换一个路径。每个业务动作都是 CLI 子命令，可用 `--input` 接收 JSON 文件或标准输入。`snapshot` 如遇同名目标会返回结构化冲突，`inspect-snapshot --sha256` 可核对预期摘要。
@@ -47,9 +48,11 @@ service/             业务服务包
     inventory.py       Compile source rows into immutable releases and activate them conditionally.
     observations.py    Ingest ordered, immutable snapshots of measurements made during one operation.
     tile_layout.py     Place scale-consistent tactile map tiles with complementary seams and traceable lots.
+    handover.py        Reconcile two shift handover sheets across renumbered orders and report physical tile movement.
+    recovery.py        Open tile recovery orders, plan carbon-aware stub queries with side deadlines, record replies and bind retrieval tasks.
     workflow.py        Connect measured operation evidence to incident reports and live decisions.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
-fixtures/            演示步骤及可复用业务示例输入
+fixtures/            演示步骤及可复用业务示例输入（demo.json、handover-recovery.json）
 docs/                API、运维与业务操作步骤
 examples/            可执行的 HTTP 请求样例
 Dockerfile           Python 3.11.2 slim 镜像构建
